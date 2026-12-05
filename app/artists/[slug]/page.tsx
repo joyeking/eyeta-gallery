@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ARTIST_PROFILES } from "@/data/artistWorks";
+import { EditorialNav } from "@/components/ui/EditorialNav";
+import { CollectionIndex } from "@/components/ui/CollectionIndex";
+import { Reveal } from "@/components/ui/Reveal";
 
 export function generateStaticParams() {
   return ARTIST_PROFILES.map((a) => ({ slug: a.slug }));
@@ -20,16 +23,22 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
 
   return (
     <main className="editorial-page artist-page">
+      <EditorialNav crumb={artist.name} />
+      <Reveal>
       <section className="editorial-hero artist-hero">
         <Image src={artist.portrait} alt={artist.name} fill priority sizes="100vw" />
         <div className="editorial-shade" />
         <h1 className="display-title">{artist.name}</h1>
       </section>
+      </Reveal>
+      <Reveal delay={80}>
       <section className="editorial-card">
         <p className="eyebrow centered">ARTIST</p>
         <p className="body-copy">{artist.bio}</p>
         <Link href="/menu" className="text-link">← BACK TO MENU</Link>
       </section>
+      </Reveal>
+      <Reveal delay={120}>
       <section className="works-section">
         <p className="eyebrow">SELECTED WORKS</p>
         {artist.note && <p className="body-copy">{artist.note}</p>}
@@ -45,6 +54,8 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
         </div>
         <Link href="/" className="pill ghost">SEE THE WORK IN THE GALLERY</Link>
       </section>
+      </Reveal>
+      <Reveal delay={80}><CollectionIndex /></Reveal>
     </main>
   );
 }
