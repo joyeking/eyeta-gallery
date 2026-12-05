@@ -58,6 +58,17 @@ export function LightPool({ art, color }: { art: Artwork; color: string }) {
         ))}
       </group>
 
+      {/* thin LED edge glow just above the frame */}
+      <group position={[x + inward.x * 0.02, top + 0.04, z + inward.z * 0.02]} rotation={[0, art.rotationY, 0]}>
+        <mesh>
+          <planeGeometry args={[art.size[0] * 0.82, 0.07]} />
+          <meshBasicMaterial color={color} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </mesh>
+        <sprite position={[0, 0.03, -0.02]} scale={[art.size[0] * 0.95, 0.5, 1]}>
+          <spriteMaterial map={wash} color={color} transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </sprite>
+      </group>
+
       {/* soft wash on the wall ABOVE the frame — never across the artwork */}
       <mesh position={[x + inward.x * 0.06, top + 0.32, z + inward.z * 0.06]} rotation={[0, art.rotationY, 0]}>
         <planeGeometry args={[art.size[0] + 0.4, 0.62]} />

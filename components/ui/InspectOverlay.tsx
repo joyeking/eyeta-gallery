@@ -7,8 +7,9 @@ import { useGallery } from "@/lib/store";
 
 export function InspectOverlay() {
   const inspectedId = useGallery((s) => s.inspectedId);
+  const detailOpen = useGallery((s) => s.detailOpen);
   const closeInspect = useGallery((s) => s.closeInspect);
-  if (!inspectedId) return null;
+  if (!inspectedId || !detailOpen) return null;
   const art = ARTWORKS.find((a) => a.id === inspectedId);
   if (!art) return null;
   const room = SPACES.find((r) => r.id === art.roomId);

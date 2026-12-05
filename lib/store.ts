@@ -13,6 +13,7 @@ type GalleryState = {
   reducedMotion: boolean;
   hoveredId: string | null;
   inspectedId: string | null;
+  detailOpen: boolean;
   phase: Phase;
   mode: Mode;
   activeRoomId: string;
@@ -30,6 +31,7 @@ type GalleryState = {
   nudge: (delta: number) => void;
   step: (dir: 1 | -1) => void;
   setHovered: (id: string | null) => void;
+  setDetailOpen: (v: boolean) => void;
   inspect: (id: string, anchorProgress: number, from?: Vec3) => void;
   setInspectStartPos: (v: Vec3) => void;
   closeInspect: () => void;
@@ -59,6 +61,7 @@ export const useGallery = create<GalleryState>((set, get) => ({
   reducedMotion: false,
   hoveredId: null,
   inspectedId: null,
+  detailOpen: false,
   phase: "done",
   mode: "journey",
   activeRoomId: "entry",
@@ -81,11 +84,13 @@ export const useGallery = create<GalleryState>((set, get) => ({
   },
   step: (dir) => get().nudge(dir * 2.4),
   setHovered: (id) => set({ hoveredId: id }),
+  setDetailOpen: (v) => set({ detailOpen: v }),
   inspect: (id, anchorProgress, from) => {
     const s = get();
     set({
       inspectedId: id,
       phase: "wait",
+      detailOpen: false,
       userActed: true,
       inspectFrom: s.progress,
       inspectTo: anchorProgress,
@@ -95,7 +100,7 @@ export const useGallery = create<GalleryState>((set, get) => ({
     });
   },
   setInspectStartPos: (v) => set({ inspectStartPos: v }),
-  closeInspect: () => set({ inspectedId: null, phase: "done", hoveredId: null }),
+  closeInspect: () => set({ inspectedId: null, phase: "done", hoveredId: null, detailOpen: false }),
   exitInspect: (from) => set({ inspectedId: null, phase: "done", returning: true, returnFrom: from, returnStart: performance.now() }),
   beginReturn: (from) => set({ returning: true, returnFrom: from, returnStart: performance.now() }),
   endReturn: () => set({ returning: false }),

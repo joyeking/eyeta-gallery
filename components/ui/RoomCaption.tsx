@@ -7,6 +7,7 @@ import { useGallery } from "@/lib/store";
 export function RoomCaption() {
   const activeRoomId = useGallery((s) => s.activeRoomId);
   const inspectedId = useGallery((s) => s.inspectedId);
+  const detailOpen = useGallery((s) => s.detailOpen);
   const rotate = useGallery((s) => s.rotate);
   const [touch, setTouch] = useState(false);
   useEffect(() => {
@@ -18,7 +19,11 @@ export function RoomCaption() {
   }, []);
 
   const room = SPACES.find((r) => r.id === activeRoomId) ?? SPACES[0];
-  const hints = inspectedId ? (touch ? HINTS.inspectTouch : HINTS.inspect) : touch ? HINTS.walkTouch : HINTS.walk;
+  const hints = detailOpen
+    ? ["CLICK A WORK TO SEE ITS DETAILS", "ESC OR CLICK AWAY TO STEP BACK"]
+    : inspectedId
+      ? ["CLICK THE ARTWORK AGAIN FOR DETAILS", "ESC OR CLICK AWAY TO STEP BACK"]
+      : touch ? HINTS.walkTouch : HINTS.walk;
 
   return (
     <div className="room-caption">

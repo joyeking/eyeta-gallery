@@ -7,6 +7,8 @@ import { Minimap } from "./ui/Minimap";
 import { JourneyIndex } from "./ui/JourneyIndex";
 import { WebGLFallback } from "./WebGLFallback";
 import { useGallery } from "@/lib/store";
+import { ARTWORKS } from "@/data/rooms";
+import { progressNearPoint } from "@/lib/route";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 const MOVEMENT_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
@@ -30,6 +32,19 @@ export function GalleryExperience() {
     document.body.classList.toggle("journey-mode", mode === "journey");
   }, [mode]);
 
+  // Deep link: /?art=<id> opens the artwork in the journey with its details panel.
+  useEffect(() => {
+    if (webgl === false) return;
+    const id = new URLSearchParams(window.location.search).get("art");
+    if (!id) return;
+    const art = ARTWORKS.find((a) => a.id === id);
+    if (!art) return;
+    const s = useGallery.getState();
+    s.setMode("journey");
+    s.inspect(art.id, progressNearPoint(art.position[0], art.position[2]), [art.position[0], art.position[1], art.position[2]]);
+    s.setDetailOpen(true);
+  }, [webgl]);
+
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const s = useGallery.getState();
@@ -42,6 +57,7 @@ export function GalleryExperience() {
       if (e.key === "Escape") {
         if (document.pointerLockElement) document.exitPointerLock?.();
         if (s.menuOpen) s.setMenuOpen(false);
+        else if (s.detailOpen) s.setDetailOpen(false);
         else if (s.inspectedId) s.closeInspect();
       }
     };

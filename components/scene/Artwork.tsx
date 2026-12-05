@@ -9,6 +9,8 @@ export function Artwork({ art }: { art: ArtworkType }) {
   const texture = useTexture(art.image);
   const inspect = useGallery((s) => s.inspect);
   const setHovered = useGallery((s) => s.setHovered);
+  const inspectedId = useGallery((s) => s.inspectedId);
+  const setDetailOpen = useGallery((s) => s.setDetailOpen);
   const anchor = useMemo(() => progressNearPoint(art.position[0], art.position[2]), [art.position]);
   const [w, h] = art.size;
 
@@ -30,7 +32,8 @@ export function Artwork({ art }: { art: ArtworkType }) {
       }}
       onClick={(e) => {
         e.stopPropagation();
-        inspect(art.id, anchor, [art.position[0], art.position[1], art.position[2]]);
+        if (inspectedId === art.id) setDetailOpen(true);
+        else inspect(art.id, anchor, [art.position[0], art.position[1], art.position[2]]);
       }}
     >
       <mesh position={[0, 0, -0.035]}>
