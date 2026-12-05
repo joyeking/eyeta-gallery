@@ -1,6 +1,18 @@
+> **Live:** https://eyeta-gallery.pages.dev  
+> **Source:** https://github.com/joyeking/eyeta-gallery
+
 # EYETA — Museum of Art in Addis Ababa
 
 A full rebuild of the Framer design as a guided, scroll/drag 3D journey through a museum floor plan.
+
+## Deploy
+
+```bash
+npm run build
+npx wrangler pages deploy out --project-name eyeta-gallery --branch master
+```
+
+The site is a fully static export, so any static host works. Image files are served directly as WebP (`images.unoptimized`).
 
 ## Run
 
