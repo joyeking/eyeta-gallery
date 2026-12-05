@@ -1,0 +1,37 @@
+"use client";
+import { useEffect, useState } from "react";
+import { SPACES } from "@/data/rooms";
+import { HINTS } from "@/data/copy";
+import { useGallery } from "@/lib/store";
+
+export function RoomCaption() {
+  const activeRoomId = useGallery((s) => s.activeRoomId);
+  const inspectedId = useGallery((s) => s.inspectedId);
+  const rotate = useGallery((s) => s.rotate);
+  const [touch, setTouch] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const update = () => setTouch(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const room = SPACES.find((r) => r.id === activeRoomId) ?? SPACES[0];
+  const hints = inspectedId ? (touch ? HINTS.inspectTouch : HINTS.inspect) : touch ? HINTS.walkTouch : HINTS.walk;
+
+  return (
+    <div className="room-caption">
+      <p className="eyebrow">{room.kicker}</p>
+      <h2 className="room-title">{room.label}</h2>
+      <a className="room-link" href="#rooms">VIEW THE ROOM →</a>
+      <div className="room-nav">
+        <button type="button" aria-label="Previous room" onClick={() => rotate(-1)}>←</button>
+        <button type="button" aria-label="Next room" onClick={() => rotate(1)}>→</button>
+      </div>
+      <p className="walk-hint" aria-live="polite">
+        {hints.map((h) => <span key={h}>{h}</span>)}
+      </p>
+    </div>
+  );
+}

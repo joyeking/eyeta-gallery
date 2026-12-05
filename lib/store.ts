@@ -1,0 +1,115 @@
+"use client";
+import { create } from "zustand";
+
+export type Phase = "wait" | "run" | "done";
+export type Mode = "journey" | "index";
+export type Vec3 = [number, number, number];
+
+type GalleryState = {
+  progress: number;
+  target: number;
+  totalLength: number;
+  userActed: boolean;
+  reducedMotion: boolean;
+  hoveredId: string | null;
+  inspectedId: string | null;
+  phase: Phase;
+  mode: Mode;
+  activeRoomId: string;
+  menuOpen: boolean;
+  inspectFrom: number;
+  inspectTo: number;
+  inspectStart: number;
+  inspectStartPos: Vec3;
+  returning: boolean;
+  returnFrom: Vec3;
+  returnStart: number;
+  setTotalLength: (n: number) => void;
+  setProgress: (n: number) => void;
+  setTarget: (n: number, markActed?: boolean) => void;
+  nudge: (delta: number) => void;
+  step: (dir: 1 | -1) => void;
+  setHovered: (id: string | null) => void;
+  inspect: (id: string, anchorProgress: number, from?: Vec3) => void;
+  setInspectStartPos: (v: Vec3) => void;
+  closeInspect: () => void;
+  exitInspect: (from: Vec3) => void;
+  beginReturn: (from: Vec3) => void;
+  endReturn: () => void;
+  setPhase: (p: Phase) => void;
+  setMode: (m: Mode) => void;
+  setRoom: (id: string) => void;
+  setMenuOpen: (v: boolean) => void;
+  setReducedMotion: (v: boolean) => void;
+  keys: Record<string, boolean>;
+  setKey: (code: string, down: boolean) => void;
+  yawDelta: number;
+  rotate: (dir: 1 | -1) => void;
+  setYawDelta: (n: number) => void;
+  jumpTo: [number, number] | null;
+  requestJump: (x: number, z: number) => void;
+  clearJump: () => void;
+};
+
+export const useGallery = create<GalleryState>((set, get) => ({
+  progress: 0,
+  target: 0,
+  totalLength: 1,
+  userActed: false,
+  reducedMotion: false,
+  hoveredId: null,
+  inspectedId: null,
+  phase: "done",
+  mode: "journey",
+  activeRoomId: "entry",
+  menuOpen: false,
+  inspectFrom: 0,
+  inspectTo: 0,
+  inspectStart: 0,
+  inspectStartPos: [4.5, 1.55, 7.8],
+  returning: false,
+  returnFrom: [4.5, 1.55, 7.8],
+  returnStart: 0,
+  setTotalLength: (n) => set({ totalLength: Math.max(1, n) }),
+  setProgress: (n) => set({ progress: n }),
+  setTarget: (n, markActed = true) =>
+    set((s) => ({ target: Math.max(0, Math.min(s.totalLength, n)), userActed: markActed || s.userActed })),
+  nudge: (delta) => {
+    const s = get();
+    if (s.inspectedId || s.returning) return;
+    set({ target: Math.max(0, Math.min(s.totalLength, s.target + delta)), userActed: true });
+  },
+  step: (dir) => get().nudge(dir * 2.4),
+  setHovered: (id) => set({ hoveredId: id }),
+  inspect: (id, anchorProgress, from) => {
+    const s = get();
+    set({
+      inspectedId: id,
+      phase: "wait",
+      userActed: true,
+      inspectFrom: s.progress,
+      inspectTo: anchorProgress,
+      inspectStart: performance.now(),
+      inspectStartPos: from ?? s.inspectStartPos,
+      returning: false,
+    });
+  },
+  setInspectStartPos: (v) => set({ inspectStartPos: v }),
+  closeInspect: () => set({ inspectedId: null, phase: "done", hoveredId: null }),
+  exitInspect: (from) => set({ inspectedId: null, phase: "done", returning: true, returnFrom: from, returnStart: performance.now() }),
+  beginReturn: (from) => set({ returning: true, returnFrom: from, returnStart: performance.now() }),
+  endReturn: () => set({ returning: false }),
+  setPhase: (p) => set({ phase: p }),
+  setMode: (m) => set({ mode: m }),
+  setRoom: (id) => set({ activeRoomId: id }),
+  setMenuOpen: (v) => set({ menuOpen: v }),
+  setReducedMotion: (v) => set({ reducedMotion: v }),
+  keys: {},
+  setKey: (code, down) => set((s) => ({ keys: { ...s.keys, [code]: down } })),
+  yawDelta: 0,
+  rotate: (dir) => set((s) => ({ yawDelta: s.yawDelta + dir * 0.38 })),
+  setYawDelta: (n) => set({ yawDelta: n }),
+  jumpTo: null,
+  requestJump: (x, z) => set({ jumpTo: [x, z] }),
+  clearJump: () => set({ jumpTo: null }),
+}));
